@@ -149,15 +149,17 @@ async def on_message(message):
                 "Example: `!remind 29 May 2026 09:00 Team meeting`"
             )
 
-    # !reminders — list all upcoming reminders
-    elif message.content.strip() == "!reminders":
+    # !reminder-list — list all upcoming reminders
+    elif message.content.strip() == "!reminder-list":
         reminders = load_reminders()
-        if not reminders:
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+        upcoming = [r for r in reminders if r["datetime"] >= now_str]
+        if not upcoming:
             await message.channel.send("📭 No upcoming reminders.")
         else:
             lines = [
                 f"`{i+1}.` **{format_dt_display(r['datetime'])}** — {r['text']}"
-                for i, r in enumerate(reminders)
+                for i, r in enumerate(upcoming)
             ]
             await message.channel.send("📅 **Your Reminders**\n" + "\n".join(lines))
 
@@ -174,7 +176,7 @@ async def on_message(message):
                 f"🗑️ Cancelled: **{format_dt_display(removed['datetime'])}** — {removed['text']}"
             )
         except (ValueError, IndexError):
-            await message.channel.send("❌ Invalid number. Use `!reminders` to see your list.")
+            await message.channel.send("❌ Invalid number. Use `!reminder-list` to see your list.")
 
     # !help — show available commands
     elif message.content.strip() == "!help":
@@ -183,7 +185,7 @@ async def on_message(message):
             "`!briefing` — Get your morning briefing now\n"
             "`!remind DD Mon YYYY HH:MM Text` — Add a reminder\n"
             "Example: `!remind 29 May 2026 09:00 Team meeting`\n"
-            "`!reminders` — List all upcoming reminders\n"
+            "`!reminder-list` — List all upcoming reminders\n"
             "`!cancel N` — Cancel reminder by number\n"
             "`!help` — Show this message"
         )
